@@ -41,7 +41,7 @@ Play: <https://adam.math.hhu.de/#/g/william10310406/reals-game>
 * `Game/Tactic.lean`: `use`, and `induction n with d hd` / `cases n with d` macros.
   `Game/MyReal/Complete.lean`: `choose f hf using h`, a macro over `Classical.axiomOfChoice`.
   Like `by_cases` (excluded middle), it uses Lean's classical axioms.
-* The game depends on `lean4game`'s `server/` at tag `v4.35.0` (see `lakefile.lean` for why).
+* The game depends on `hhu-adam/GameServer` at the tag matching `lean-toolchain` (see `lakefile.lean` for why).
 
 ## Building
 

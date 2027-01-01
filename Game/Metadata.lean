@@ -1,4 +1,4 @@
-import GameServer
+import GameApi
 import Game.Tactic
 import Game.MyNat.Definition
 import Game.Doc

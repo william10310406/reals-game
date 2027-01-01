@@ -7,25 +7,33 @@ def leanVersion : String := s!"v{Lean.versionString}"
 /-!
 # GameServer dependency
 
-The public server https://adam.math.hhu.de still runs the lean4game frontend whose
-level format matches the `server/` folder of the lean4game repository (tag `v4.35.0`).
-The newer standalone `hhu-adam/GameServer` writes a different level format
-(`theorems` instead of `lemmas`) that the public frontend cannot read yet.
-So this game uses the GameServer from the lean4game repository.
-
-The revision is a full commit hash, not the tag `v4.35.0`: upstream moved that tag on 2026-11-11
-to a commit whose `server/` has no lakefile. Commit 9f0aadc is an ancestor of upstream `main`.
+The public server https://adam.math.hhu.de switched (around 2026-12-23) to the frontend that reads the
+level format of the standalone `hhu-adam/GameServer` (`theorems` instead of `lemmas`). Games built with
+the old `lean4game/server` GameServer now crash on every level with "AggregateError".
+So this game uses `hhu-adam/GameServer` at the tag matching `lean-toolchain`, like NNG4 and GameSkeleton.
 The other dependencies are pinned in the tracked `lake-manifest.json`; CI does not run `lake update`.
 -/
 
 /--
-Use the GameServer from a `lean4game` folder lying next to the game on your local computer.
-Activated with `lake update -R -Klean4game.local --keep-toolchain`.
+Use the GameServer from a `leangame` folder lying next to the game on your local computer.
+Activated with `lake update -R -Kleangame.local --keep-toolchain`.
 -/
 def LocalGameServer : Dependency := {
   name := `GameServer
   scope := "hhu-adam"
-  src? := DependencySrc.path "../lean4game/server"
+  src? := DependencySrc.path "../leangame/server/lean"
+  version := .none
+  opts := ∅
+}
+
+/--
+For development of the game server itself, the GameServer dependency needs to come from within the repo.
+Activated with `lake update -R -Kleangame.testgame  --keep-toolchain`.
+-/
+def TestGameServer : Dependency := {
+  name := `GameServer
+  scope := "hhu-adam"
+  src? := DependencySrc.path "../server/lean"
   version := .none
   opts := ∅
 }
@@ -34,22 +42,22 @@ def LocalGameServer : Dependency := {
 Use the GameServer version from github.
 Deactivate local version with `lake update -R`.
 -/
-def gameServerRev : String := "9f0aadcc19cb9edc808ff29f38210cac3eec20d6"
-
 def RemoteGameServer : Dependency := {
   name := `GameServer
   scope := "hhu-adam"
-  src? := DependencySrc.git "https://github.com/leanprover-community/lean4game.git" gameServerRev "server"
-  version := .git gameServerRev
+  src? := DependencySrc.git "https://github.com/hhu-adam/GameServer.git" leanVersion .none
+  version := .git leanVersion
   opts := ∅
 }
 
 /-
-Choose GameServer dependency depending on whether `-Klean4game.local` has been passed to `lake`.
+Choose GameServer dependency depending on whether `-Kleangame.local` or `-Kleangame.testgame` has been passed to `lake`.
 -/
 open Lean in
 #eval (do
-  let gameServerName := if get_config? lean4game.local |>.isSome then
+  let gameServerName := if get_config? leangame.testgame |>.isSome then
+      ``TestGameServer
+    else if get_config? leangame.local |>.isSome then
       ``LocalGameServer
     else
       ``RemoteGameServer

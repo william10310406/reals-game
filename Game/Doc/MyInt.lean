@@ -1,4 +1,4 @@
-import GameServer
+import GameApi
 
 /-!
 # Documentation for the integers
